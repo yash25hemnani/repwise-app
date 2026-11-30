@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/theme/app_shape.dart';
 import 'package:repwise/core/theme/sheet_border.dart';
 
 class AppTheme {
@@ -24,27 +25,38 @@ class AppTheme {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  // Wide and heavy for names and numbers, normal width for reading
+  // Text on tiles, a touch wider than normal
+  static TextStyle tileText(
+    double size, {
+    required Color color,
+    FontWeight weight = FontWeight.w500,
+    double height = 1.3,
+  }) => archivo(size, weight, width: 104, height: height).copyWith(
+    color: color,
+  );
+
+  // Wide and heavy is for weights and reps only: the display sizes and
+  // titleSmall. Names and headings stay at normal width
   static TextTheme _textTheme(AppColors c) {
     const w4 = FontWeight.w400;
     const w6 = FontWeight.w600;
-    const w8 = FontWeight.w800;
+    const w7 = FontWeight.w700;
     const w9 = FontWeight.w900;
 
     return TextTheme(
       displayLarge: archivo(52, w9, width: 125, height: 0.85, spacing: -0.035),
       displayMedium: archivo(56, w9, width: 125, height: 1, spacing: -0.02),
       displaySmall: archivo(40, w9, width: 122, height: 1, spacing: -0.02),
-      headlineLarge: archivo(32, w9, width: 118, height: 0.98, spacing: -0.025),
-      headlineMedium: archivo(28, w9, width: 116, height: 1, spacing: -0.02),
-      headlineSmall: archivo(24, w9, width: 114, height: 1.05, spacing: -0.015),
-      titleLarge: archivo(22, w8, width: 110, height: 1.1, spacing: -0.015),
-      titleMedium: archivo(20, w8, width: 108, height: 1.15),
+      headlineLarge: archivo(32, w7, height: 1.1, spacing: -0.02),
+      headlineMedium: archivo(28, w7, height: 1.1, spacing: -0.02),
+      headlineSmall: archivo(24, w7, height: 1.15, spacing: -0.015),
+      titleLarge: archivo(22, w7, height: 1.15, spacing: -0.01),
+      titleMedium: archivo(19, w7, height: 1.2, spacing: -0.01),
       titleSmall: archivo(20, w9, width: 112, height: 1.1),
       bodyLarge: archivo(16, w4, height: 1.5),
       bodyMedium: archivo(14.5, w4, height: 1.45),
       bodySmall: archivo(13, w4, height: 1.4),
-      labelLarge: archivo(16, w8, height: 1.2),
+      labelLarge: archivo(16, w7, height: 1.2),
       labelMedium: archivo(13.5, w6, height: 1.3),
       labelSmall: archivo(12, w6, height: 1.3),
     ).apply(bodyColor: c.text, displayColor: c.text);
@@ -61,8 +73,12 @@ class AppTheme {
     // Light mode outlines things that sit on chalk; dark mode stays flat
     final outline = isDark
         ? BorderSide.none
-        : BorderSide(color: c.ink, width: 3);
-    final inkLine = BorderSide(color: c.ink, width: 3);
+        : BorderSide(color: c.ink, width: AppShape.line);
+    final inkLine = BorderSide(color: c.ink, width: AppShape.line);
+    final quietLine = isDark
+        ? BorderSide(color: c.border, width: AppShape.line)
+        : inkLine;
+    final errorLine = BorderSide(color: c.redText, width: AppShape.line);
 
     // Status and nav bar icons flip so they show on the background
     final overlay = SystemUiOverlayStyle(
@@ -76,7 +92,7 @@ class AppTheme {
     );
 
     OutlineInputBorder field(BorderSide side) => OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: AppShape.button,
       borderSide: side,
     );
 
@@ -102,8 +118,7 @@ class AppTheme {
         surfaceTintColor: AppColors.transparent,
         titleTextStyle: textTheme.titleLarge,
       ),
-      // The primary button keeps its ink outline in both modes. PlateButton
-      // adds the hard shadow; this covers plain FilledButtons
+      // PlateButton adds the hard shadow; this covers plain FilledButtons
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -112,8 +127,8 @@ class AppTheme {
           minimumSize: const Size(64, 52),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            side: inkLine,
+            borderRadius: AppShape.button,
+            side: outline,
           ),
         ),
       ),
@@ -124,10 +139,8 @@ class AppTheme {
           backgroundColor: c.card,
           textStyle: textTheme.labelLarge,
           minimumSize: const Size(48, 48),
-          side: isDark ? BorderSide(color: c.border, width: 2) : inkLine,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
+          side: quietLine,
+          shape: const RoundedRectangleBorder(borderRadius: AppShape.button),
         ),
       ),
       // The secondary action is a bold link with a thick underline
@@ -145,9 +158,9 @@ class AppTheme {
         fillColor: c.surface,
         border: field(outline),
         enabledBorder: field(outline),
-        focusedBorder: field(isDark ? BorderSide(color: c.ink, width: 2) : inkLine),
-        errorBorder: field(BorderSide(color: c.redText, width: 3)),
-        focusedErrorBorder: field(BorderSide(color: c.redText, width: 3)),
+        focusedBorder: field(inkLine),
+        errorBorder: field(errorLine),
+        focusedErrorBorder: field(errorLine),
         hintStyle: textTheme.bodyLarge?.copyWith(color: c.textSecondary),
         labelStyle: textTheme.bodyLarge?.copyWith(color: c.textSecondary),
         errorStyle: textTheme.bodySmall?.copyWith(color: c.redText),
@@ -161,7 +174,10 @@ class AppTheme {
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           color: c.background,
         ),
-        shape: StadiumBorder(side: BorderSide(color: c.ink, width: 2)),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppShape.button,
+          side: inkLine,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.card,
@@ -179,7 +195,9 @@ class AppTheme {
           color: c.textSecondary,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(26)),
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppShape.sheetRadius),
+          ),
           side: outline,
         ),
       ),
@@ -191,8 +209,8 @@ class AppTheme {
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: c.text),
         actionTextColor: c.primaryText,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(14)),
-          side: isDark ? BorderSide(color: c.border, width: 2) : inkLine,
+          borderRadius: AppShape.button,
+          side: quietLine,
         ),
       ),
     );

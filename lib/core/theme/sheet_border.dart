@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:repwise/core/theme/app_shape.dart';
 
 // Rounded top, outlined on the top and sides only. The bottom sits on the
 // screen edge, where a line just reads as a stray bar
 class SheetBorder extends ShapeBorder {
-  const SheetBorder({this.side = BorderSide.none, this.radius = 26});
+  const SheetBorder({
+    this.side = BorderSide.none,
+    this.radius = AppShape.sheetRadius,
+  });
 
   final BorderSide side;
   final double radius;

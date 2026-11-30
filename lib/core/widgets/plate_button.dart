@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/theme/app_shape.dart';
 
 // The one primary action per screen: a plate-coloured fill with a hard
 // shadow it presses down into. Light mode adds an ink outline; dark mode
 // drops it and uses the plate's own darker edge as the shadow. Flat buttons
-// sit on a plate that already has depth, so they shrink when pressed instead
+// sit inside a card, so they shrink when pressed instead
 class PlateButton extends StatefulWidget {
   const PlateButton({
     super.key,
@@ -28,7 +29,6 @@ class PlateButton extends StatefulWidget {
 }
 
 class _PlateButtonState extends State<PlateButton> {
-  static const _depth = 5.0;
   bool _down = false;
 
   void _press(bool down) {
@@ -40,16 +40,13 @@ class _PlateButtonState extends State<PlateButton> {
     final ink = context.colors.ink;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final enabled = widget.onPressed != null;
-    final depth = widget.flat ? 0.0 : _depth;
+    final depth = widget.flat ? 0.0 : AppShape.shadow;
     final lift = _down ? 0.0 : depth;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 120);
 
-    // Only blue takes white text by default
-    final onFill =
-        widget.foreground ??
-        (widget.fill == AppColors.blue ? AppColors.onBlue : AppColors.onAccent);
+    final onFill = widget.foreground ?? AppColors.onFill(widget.fill);
     final outline = dark || widget.flat ? AppColors.transparent : ink;
     final edge = dark
         ? Color.lerp(widget.fill, AppColors.onAccent, 0.45)!
@@ -91,9 +88,9 @@ class _PlateButtonState extends State<PlateButton> {
                 ),
                 decoration: BoxDecoration(
                   color: widget.fill,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppShape.button,
                   // Kept when transparent so the size matches in both modes
-                  border: Border.all(color: outline, width: 3),
+                  border: Border.all(color: outline, width: AppShape.line),
                   boxShadow: widget.flat
                       ? null
                       : [BoxShadow(color: edge, offset: Offset(lift, lift))],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/theme/app_shape.dart';
 import 'package:repwise/features/plans/models/plan_day_model.dart';
 import 'package:repwise/features/plans/models/plan_model.dart';
 
@@ -86,7 +87,7 @@ class _Dot extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: training ? fill : AppColors.transparent,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            borderRadius: AppShape.small,
             border: Border.all(color: training ? fill : faint, width: 2),
           ),
           child: Text(

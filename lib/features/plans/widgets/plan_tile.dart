@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/theme/app_shape.dart';
 import 'package:repwise/features/plans/widgets/week_dots.dart';
 import 'package:repwise/features/plans/models/plan_model.dart';
 
 enum PlanAction { setActive, rename, duplicate, delete }
 
-const _radius = BorderRadius.all(Radius.circular(16));
+const _radius = AppShape.card;
 
 // A row under the active plan: a card outlined in light mode. The active
-// plan isn't listed, since the yellow plate above already shows it
+// plan isn't listed, since the black card above already shows it
 class PlanTile extends StatelessWidget {
   const PlanTile({
     super.key,
@@ -50,7 +51,7 @@ class PlanTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyLarge?.copyWith(
                         color: c.text,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
