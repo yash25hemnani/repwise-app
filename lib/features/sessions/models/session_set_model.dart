@@ -24,6 +24,15 @@ class SessionSetModel {
   // reps × kg; bodyweight and timed sets add nothing
   double get volumeKg => (reps ?? 0) * (weightKg ?? 0);
 
+  // By weight, then reps, then time
+  int compareTo(SessionSetModel other) {
+    final byWeight = (weightKg ?? 0).compareTo(other.weightKg ?? 0);
+    if (byWeight != 0) return byWeight;
+    final byReps = (reps ?? 0).compareTo(other.reps ?? 0);
+    if (byReps != 0) return byReps;
+    return (durationSec ?? 0).compareTo(other.durationSec ?? 0);
+  }
+
   SessionSetModel copyWith({
     int? reps,
     double? weightKg,

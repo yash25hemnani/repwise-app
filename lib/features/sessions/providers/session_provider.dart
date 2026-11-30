@@ -23,22 +23,35 @@ final activeSessionProvider = StreamProvider<SessionModel?>((ref) {
   return ref.watch(sessionRepositoryProvider).watchActive(uid);
 }, retry: _retry);
 
-// Every session started this week, Monday onwards
-final weekSessionsProvider = StreamProvider<List<SessionModel>>((ref) {
+// Every session from the last two weeks, oldest first. Covers this week and
+// the last time each of its days was trained
+final recentSessionsProvider = StreamProvider<List<SessionModel>>((ref) {
   final uid = ref.watch(currentUidProvider).value;
   if (uid == null) return const Stream.empty();
 
+  final now = DateTime.now();
   return ref
       .watch(sessionRepositoryProvider)
-      .watchSince(uid, currentWeek().first);
+      .watchSince(uid, DateTime(now.year, now.month, now.day - 14));
 }, retry: _retry);
+
+// Every session started this week, Monday onwards
+final weekSessionsProvider = Provider<List<SessionModel>>((ref) {
+  final sessions = ref.watch(recentSessionsProvider).value ?? const [];
+  final monday = currentWeek().first;
+
+  return [
+    for (final s in sessions)
+      if (!s.startedAt.isBefore(monday)) s,
+  ];
+});
 
 // The last workout finished on a given day; null if there wasn't one
 final finishedSessionOnProvider = Provider.family<SessionModel?, DateTime>((
   ref,
   day,
 ) {
-  final sessions = ref.watch(weekSessionsProvider).value ?? const [];
+  final sessions = ref.watch(weekSessionsProvider);
 
   SessionModel? last;
   for (final s in sessions) {

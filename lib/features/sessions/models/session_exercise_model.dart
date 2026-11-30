@@ -39,12 +39,21 @@ class SessionExerciseModel {
 
   int get doneSetCount => sets.where((s) => s.done).length;
 
-  // Every set ticked; drives the filled plate on the strip
+  // Every set ticked
   bool get isDone => sets.isNotEmpty && doneSetCount == sets.length;
 
   double get volumeKg => sets
       .where((s) => s.done)
       .fold(0.0, (total, s) => total + s.volumeKg);
+
+  // The heaviest ticked set, or the longest when timed; null if none is ticked
+  SessionSetModel? get bestSet {
+    SessionSetModel? best;
+    for (final s in sets) {
+      if (s.done && (best == null || s.compareTo(best) > 0)) best = s;
+    }
+    return best;
+  }
 
   SessionExerciseModel copyWith({List<SessionSetModel>? sets}) {
     return SessionExerciseModel(
