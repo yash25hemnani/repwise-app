@@ -1,12 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:repwise/core/layout/app_shell.dart';
 import 'package:repwise/features/auth/providers/auth_provider.dart';
 import 'package:repwise/features/auth/screens/login_screen.dart';
 import 'package:repwise/features/auth/screens/verify_email_screen.dart';
 import 'package:repwise/features/auth/services/auth_service.dart';
 import 'package:repwise/features/profile/providers/user_provider.dart';
+import 'package:repwise/features/today/screens/home_screen.dart';
 
 // Picks the first screen: login, profile setup, or home
 class AuthGate extends ConsumerWidget {
@@ -32,7 +32,7 @@ class AuthGate extends ConsumerWidget {
 
         return profileAsync.when(
           data: (profile) =>
-              profile == null ? _CreateProfile(user: user) : const AppShell(),
+              profile == null ? _CreateProfile(user: user) : const HomeScreen(),
           loading: () => const _Loading(),
           error: (err, stack) =>
               _ProfileError(title: "Couldn't load your profile", error: err),
