@@ -2,15 +2,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/widgets/tile_button.dart';
 import 'package:repwise/features/auth/services/auth_service.dart';
 
 // Continue with Google, shared by login and signup
 class GoogleSignInButton extends StatefulWidget {
-  const GoogleSignInButton({super.key, this.onSignedIn});
+  const GoogleSignInButton({super.key, this.onSignedIn, this.onLoading});
 
   // Signup uses this to pop back to AuthGate
   final VoidCallback? onSignedIn;
+
+  // Lets the page turn its logo while signing in
+  final ValueChanged<bool>? onLoading;
 
   @override
   State<GoogleSignInButton> createState() => _GoogleSignInButtonState();
@@ -20,6 +23,11 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
   final _authService = AuthService();
 
   bool _isLoading = false;
+
+  void _setLoading(bool value) {
+    setState(() => _isLoading = value);
+    widget.onLoading?.call(value);
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -31,7 +39,7 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
     if (_isLoading) return;
     FocusScope.of(context).unfocus();
 
-    setState(() => _isLoading = true);
+    _setLoading(true);
 
     try {
       final user = await _authService.signInWithGoogle();
@@ -42,31 +50,18 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
     } on GoogleSignInException catch (e) {
       if (mounted) _showMessage(AuthService.googleMessageFor(e));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) _setLoading(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: _signIn,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: context.colors.text,
-        side: BorderSide(color: context.colors.border),
-      ),
-      child: _isLoading
-          ? const SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SvgPicture.asset('assets/icons/google_g.svg', height: 18),
-                const SizedBox(width: 10),
-                const Text('Continue with Google'),
-              ],
-            ),
+    return TileButton(
+      label: 'Continue with Google',
+      onTap: _signIn,
+      loading: _isLoading,
+      loadingLabel: 'Signing in',
+      leading: SvgPicture.asset('assets/icons/google_g.svg', height: 18),
     );
   }
 }

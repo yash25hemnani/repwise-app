@@ -1,11 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/widgets/app_tile.dart';
+import 'package:repwise/core/widgets/tile_button.dart';
 import 'package:repwise/features/auth/screens/signup_screen.dart';
 import 'package:repwise/features/auth/services/auth_service.dart';
+import 'package:repwise/features/auth/widgets/auth_field.dart';
+import 'package:repwise/features/auth/widgets/auth_header.dart';
+import 'package:repwise/features/auth/widgets/auth_link.dart';
 import 'package:repwise/features/auth/widgets/google_sign_in_button.dart';
-import 'package:repwise/features/auth/widgets/or_divider.dart';
 import 'package:repwise/features/auth/widgets/password_field.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -22,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _authService = AuthService();
 
   bool _isLoading = false;
+  bool _googleLoading = false;
 
   @override
   void dispose() {
@@ -51,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signIn() async {
-    if (_isLoading) return;
+    if (_isLoading || _googleLoading) return;
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
 
@@ -90,55 +93,37 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    // Read here because Scaffold hides the inset from its body
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             // Scrolls so the keyboard doesn't cause overflow
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(16),
             child: Form(
               key: _formKey,
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // The blue 20 kg plate is the Repwise logo
-                    Center(
-                      child: SvgPicture.asset(
-                        'assets/icons/plate_20.svg',
-                        width: 96,
-                        semanticsLabel: 'Repwise',
-                      ),
+                    AuthHeader(
+                      title: 'Welcome back',
+                      subtitle: 'Log in to pick up your training.',
+                      showLogo: !keyboardOpen,
+                      loading: _isLoading || _googleLoading,
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Welcome back',
-                      textAlign: TextAlign.center,
-                      style: text.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Log in to pick up your training.',
-                      textAlign: TextAlign.center,
-                      style: text.bodyMedium?.copyWith(
-                        color: context.colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
+                    const SizedBox(height: 28),
+                    AuthField(
                       controller: _emailController,
+                      hintText: 'Email',
+                      icon: Icons.mail_outline_rounded,
                       validator: _validateEmail,
                       keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
-                      decoration: const InputDecoration(
-                        hintText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline_rounded),
-                      ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppTile.gap),
                     PasswordField(
                       controller: _passwordController,
                       validator: _validatePassword,
@@ -147,44 +132,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: _resetPassword,
-                        child: const Text('Forgot password?'),
+                      child: AuthLink(
+                        label: 'Forgot password?',
+                        onTap: _resetPassword,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _signIn,
-                      child: _isLoading
-                          ? const SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: AppColors.onAccent,
-                              ),
-                            )
-                          : const Text('Log in'),
+                    const SizedBox(height: AppTile.gap),
+                    TileButton(
+                      label: 'Log in',
+                      inked: true,
+                      loading: _isLoading,
+                      loadingLabel: 'Logging in',
+                      onTap: _signIn,
                     ),
-                    const SizedBox(height: 16),
-                    const OrDivider(),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppTile.gap),
                     // AuthGate switches screens once signed in
-                    const GoogleSignInButton(),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text("Don't have an account?", style: text.bodyMedium),
-                        TextButton(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SignupScreen(),
-                            ),
-                          ),
-                          child: const Text('Sign up'),
-                        ),
-                      ],
+                    GoogleSignInButton(
+                      onLoading: (value) =>
+                          setState(() => _googleLoading = value),
+                    ),
+                    const SizedBox(height: AppTile.gap),
+                    AuthLink(
+                      question: "Don't have an account?",
+                      label: 'Sign up',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SignupScreen()),
+                      ),
                     ),
                   ],
                 ),

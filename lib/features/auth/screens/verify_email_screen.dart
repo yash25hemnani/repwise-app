@@ -109,7 +109,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           dimension: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: AppColors.onAccent,
+                            color: AppColors.onPrimary,
                           ),
                         )
                       : const Text("I've verified"),
