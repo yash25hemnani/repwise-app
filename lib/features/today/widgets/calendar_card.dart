@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:repwise/core/theme/app_colors.dart';
 import 'package:repwise/core/theme/app_theme.dart';
 import 'package:repwise/core/widgets/app_tile.dart';
+import 'package:repwise/core/widgets/day_pin.dart';
 import 'package:repwise/core/widgets/segment_digits.dart';
 
 const _days = [
@@ -181,8 +181,6 @@ class _CalendarCardState extends State<CalendarCard> {
 
   // Slides along to the selected date
   Widget _pin(AppColors c) {
-    const size = 20.0;
-
     return AnimatedAlign(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -193,17 +191,7 @@ class _CalendarCardState extends State<CalendarCard> {
         widthFactor: 1 / 7,
         child: Center(
           heightFactor: 1,
-          // A Material icon until the svg is added
-          child: SvgPicture.asset(
-            'assets/icons/home_pin.svg',
-            width: size,
-            height: size,
-            colorFilter: ColorFilter.mode(c.ink, BlendMode.srcIn),
-            excludeFromSemantics: true,
-            placeholderBuilder: (_) => const SizedBox.square(dimension: size),
-            errorBuilder: (_, _, _) =>
-                Icon(Icons.location_on_rounded, size: size, color: c.ink),
-          ),
+          child: DayPin(color: c.ink),
         ),
       ),
     );

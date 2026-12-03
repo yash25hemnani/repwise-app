@@ -25,6 +25,10 @@ class PlanModel {
   int get trainingDayCount =>
       PlanWeekday.values.where((d) => !day(d).isRest).length;
 
+  // Over the whole week
+  int get setCount =>
+      PlanWeekday.values.fold(0, (total, d) => total + day(d).setCount);
+
   // id is the doc id, so it isn't stored as a field
   Map<String, dynamic> toMap() => {
     'name': name,

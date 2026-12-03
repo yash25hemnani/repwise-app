@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:repwise/features/plans/models/plan_day_model.dart';
+import 'package:repwise/features/plans/models/plan_exercise_model.dart';
 import 'package:repwise/features/plans/models/plan_model.dart';
 
 class PlanRepository {
@@ -18,14 +19,18 @@ class PlanRepository {
     );
   }
 
+  // Known before the plan is saved, so its page can open offline too
+  String newPlanId(String uid) => _plans(uid).doc().id;
+
   // New plans start with seven rest days. makeActive is set for the
   // first plan, so Today has something to follow straight away
-  Future<String> createPlan({
+  Future<void> createPlan({
     required String uid,
+    required String id,
     required String name,
     bool makeActive = false,
   }) async {
-    final ref = _plans(uid).doc();
+    final ref = _plans(uid).doc(id);
     final now = DateTime.now();
     final plan = PlanModel(
       id: ref.id,
@@ -44,8 +49,6 @@ class PlanRepository {
     });
     if (makeActive) batch.update(_user(uid), {'activePlanId': ref.id});
     await batch.commit();
-
-    return ref.id;
   }
 
   Future<void> renamePlan(String uid, String planId, String name) {
@@ -64,6 +67,39 @@ class PlanRepository {
   ) {
     return _plans(uid).doc(planId).update({
       'days.${weekday.name}': day.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // A random id for an exercise in a day, the kind Firestore gives documents
+  String newExerciseId(String uid) => _plans(uid).doc().id;
+
+  // Appends in one step, so quick adds can't overwrite each other
+  Future<void> addExercise(
+    String uid,
+    String planId,
+    PlanWeekday weekday,
+    PlanExerciseModel exercise,
+  ) {
+    return _plans(uid).doc(planId).update({
+      'days.${weekday.name}.exercises': FieldValue.arrayUnion([
+        exercise.toMap(),
+      ]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Takes out that exact entry, so it misses one whose sets have changed
+  Future<void> removeExercise(
+    String uid,
+    String planId,
+    PlanWeekday weekday,
+    PlanExerciseModel exercise,
+  ) {
+    return _plans(uid).doc(planId).update({
+      'days.${weekday.name}.exercises': FieldValue.arrayRemove([
+        exercise.toMap(),
+      ]),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

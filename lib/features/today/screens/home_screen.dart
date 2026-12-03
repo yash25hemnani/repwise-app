@@ -1,23 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:repwise/core/widgets/arc_menu.dart';
+import 'package:repwise/core/widgets/page_snack_bar.dart';
+import 'package:repwise/features/plans/screens/plans_screen.dart';
 import 'package:repwise/features/today/widgets/calendar_card.dart';
 import 'package:repwise/features/today/widgets/greeting_header.dart';
 
 // The signed-in page: the greeting, then this week's card, with the menu on top
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  // Sits above the menu button
-  void _showNotReady(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, ArcMenu.clearance),
-        ),
-      );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +19,7 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, ArcMenu.clearance),
               children: [
                 GreetingHeader(
-                  onNotifications: () => _showNotReady(
+                  onNotifications: () => showPageSnackBar(
                     context,
                     "Notifications aren't ready yet.",
                   ),
@@ -44,20 +34,23 @@ class HomeScreen extends StatelessWidget {
               items: [
                 ArcMenuItem(
                   icon: Icons.calendar_month_outlined,
-                  label: 'Plan',
-                  onTap: () => _showNotReady(context, "Plan isn't ready yet."),
+                  label: 'Plans',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PlansScreen()),
+                  ),
                 ),
                 ArcMenuItem(
                   icon: Icons.insights_rounded,
                   label: 'Progress',
                   onTap: () =>
-                      _showNotReady(context, "Progress isn't ready yet."),
+                      showPageSnackBar(context, "Progress isn't ready yet."),
                 ),
                 ArcMenuItem(
                   icon: Icons.settings_outlined,
                   label: 'Settings',
                   onTap: () =>
-                      _showNotReady(context, "Settings isn't ready yet."),
+                      showPageSnackBar(context, "Settings isn't ready yet."),
                 ),
               ],
             ),

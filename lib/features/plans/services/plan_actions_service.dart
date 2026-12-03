@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:repwise/core/theme/app_colors.dart';
+import 'package:repwise/core/theme/app_theme.dart';
+import 'package:repwise/core/widgets/page_snack_bar.dart';
 import 'package:repwise/features/auth/providers/auth_provider.dart';
 import 'package:repwise/features/plans/models/plan_model.dart';
 import 'package:repwise/features/plans/providers/plan_provider.dart';
+import 'package:repwise/features/plans/sheets/plan_actions_sheet.dart';
 import 'package:repwise/features/plans/sheets/plan_name_sheet.dart';
-import 'package:repwise/features/plans/widgets/plan_tile.dart';
 
-// Plan writes and menu actions, shared by the Plan tab and the plan editor
+// Plan writes and menu actions, shared by the plan pages
 class PlanActionsService {
   const PlanActionsService._();
 
@@ -18,27 +20,44 @@ class PlanActionsService {
     WidgetRef ref,
     Future<void> Function(String uid) write, {
     String? done,
-    SnackBarAction? undo,
+    Future<void> Function(String uid)? undo,
   }) {
     final uid = ref.read(currentUidProvider).value;
     if (uid == null) return;
 
     final messenger = ScaffoldMessenger.of(context);
+
+    // Not catchError, which fails on writes that return an id
+    void save(Future<void> Function(String uid) change) {
+      change(uid).then<void>(
+        (_) {},
+        onError: (Object _) {
+          messenger.showSnackBar(
+            pageSnackBar("Couldn't save that change. Try again."),
+          );
+        },
+      );
+    }
+
     if (done != null) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(done), action: undo));
+        ..showSnackBar(
+          pageSnackBar(
+            done,
+            // Still works once the page that asked has closed
+            action: undo == null
+                ? null
+                : SnackBarAction(label: 'Undo', onPressed: () => save(undo)),
+          ),
+        );
     }
 
-    write(uid).catchError((Object _) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Couldn\'t save that change. Try again.')),
-      );
-    });
+    save(write);
   }
 
-  // onDeleted runs once the user confirms, before the write, so the
-  // editor can close itself
+  // onDeleted runs once the user confirms, so the plan's own page can
+  // close itself
   static Future<void> run(
     BuildContext context,
     WidgetRef ref,
@@ -54,7 +73,7 @@ class PlanActionsService {
           context,
           ref,
           (uid) => repo.setActivePlan(uid, plan.id),
-          done: '${plan.name} is now your active plan',
+          done: '${plan.name} is now your current plan',
         );
 
       case PlanAction.rename:
@@ -94,23 +113,37 @@ class PlanActionsService {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete ${plan.name}?'),
-        content: const Text(
-          'Its days and exercises are deleted too. This can\'t be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+      builder: (context) {
+        final c = context.colors;
+
+        Widget button(String label, Color color, bool result) => TextButton(
+          onPressed: () => Navigator.pop(context, result),
+          style: TextButton.styleFrom(
+            foregroundColor: color,
+            textStyle: AppTheme.tileText(
+              16,
+              color: color,
+              weight: FontWeight.w600,
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: context.colors.redText),
-            child: const Text('Delete'),
+          child: Text(label),
+        );
+
+        return AlertDialog(
+          title: Text(
+            'Delete ${plan.name}?',
+            style: AppTheme.tileText(20, color: c.ink, weight: FontWeight.w600),
           ),
-        ],
-      ),
+          content: Text(
+            "Its days and exercises are deleted too. This can't be undone.",
+            style: AppTheme.tileText(15, color: c.textSecondary),
+          ),
+          actions: [
+            button('Cancel', c.ink, false),
+            button('Delete', c.redText, true),
+          ],
+        );
+      },
     );
 
     return confirmed == true;

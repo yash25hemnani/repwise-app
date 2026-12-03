@@ -40,6 +40,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textSecondary;
   final Color tileFill; // gauge fill on a tile
   final Color inkFill; // gauge fill on ink
+  final Color track; // a week strip's rest days
   final Color shadow;
   final Color startBlue; // the Start icon only
   final Color primaryText;
@@ -57,6 +58,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textSecondary,
     required this.tileFill,
     required this.inkFill,
+    required this.track,
     required this.shadow,
     required this.startBlue,
     required this.primaryText,
@@ -75,6 +77,7 @@ class AppColors extends ThemeExtension<AppColors> {
     textSecondary: Color(0xFF545C5B),
     tileFill: Color(0xFFBFC4C2),
     inkFill: Color(0xFF4A5554),
+    track: Color(0xFFDADCDB),
     shadow: Color(0x8C273030),
     startBlue: Color(0xFF3F62A6),
     primaryText: Color(0xFF273030),
@@ -94,6 +97,7 @@ class AppColors extends ThemeExtension<AppColors> {
     textSecondary: Color(0xFFA8B0AE),
     tileFill: Color(0xFF465150),
     inkFill: Color(0xFFB4BAB8),
+    track: Color(0xFF1A1F1F),
     shadow: Color(0xB3000000),
     startBlue: Color(0xFF8DADEB),
     primaryText: Color(0xFFE1E4E3),
@@ -122,6 +126,7 @@ class AppColors extends ThemeExtension<AppColors> {
       textSecondary: mix(textSecondary, other.textSecondary),
       tileFill: mix(tileFill, other.tileFill),
       inkFill: mix(inkFill, other.inkFill),
+      track: mix(track, other.track),
       shadow: mix(shadow, other.shadow),
       startBlue: mix(startBlue, other.startBlue),
       primaryText: mix(primaryText, other.primaryText),

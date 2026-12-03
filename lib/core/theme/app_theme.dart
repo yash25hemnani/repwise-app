@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:repwise/core/theme/app_colors.dart';
 import 'package:repwise/core/theme/app_shape.dart';
 import 'package:repwise/core/theme/sheet_border.dart';
+import 'package:repwise/core/widgets/app_tile.dart';
 
 class AppTheme {
   AppTheme._();
@@ -78,6 +79,8 @@ class AppTheme {
     final quietLine = isDark
         ? BorderSide(color: c.border, width: AppShape.line)
         : inkLine;
+    // Sheets and dialogs match the tiles in both modes
+    final tileLine = BorderSide(color: c.ink, width: AppTile.line);
     final errorLine = BorderSide(color: c.redText, width: AppShape.line);
 
     // Status and nav bar icons flip so they show on the background
@@ -185,7 +188,7 @@ class AppTheme {
         surfaceTintColor: AppColors.transparent,
         dragHandleColor: c.textSecondary,
         clipBehavior: Clip.antiAlias,
-        shape: SheetBorder(side: outline),
+        shape: SheetBorder(side: tileLine, radius: AppTile.defaultRadius),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.card,
@@ -196,9 +199,9 @@ class AppTheme {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(
-            Radius.circular(AppShape.sheetRadius),
+            Radius.circular(AppTile.defaultRadius),
           ),
-          side: outline,
+          side: tileLine,
         ),
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 2),

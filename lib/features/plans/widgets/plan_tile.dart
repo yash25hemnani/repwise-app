@@ -1,96 +1,83 @@
 import 'package:flutter/material.dart';
 import 'package:repwise/core/theme/app_colors.dart';
-import 'package:repwise/core/theme/app_shape.dart';
-import 'package:repwise/features/plans/widgets/week_dots.dart';
+import 'package:repwise/core/theme/app_theme.dart';
+import 'package:repwise/core/utils/workout_format.dart';
+import 'package:repwise/core/widgets/app_tile.dart';
 import 'package:repwise/features/plans/models/plan_model.dart';
+import 'package:repwise/features/plans/widgets/plan_menu_button.dart';
+import 'package:repwise/features/plans/widgets/week_strip.dart';
 
-enum PlanAction { setActive, rename, duplicate, delete }
-
-const _radius = AppShape.card;
-
-// A row under the active plan: a card outlined in light mode. The active
-// plan isn't listed, since the black card above already shows it
+// A plan that isn't in use, with its totals and week
 class PlanTile extends StatelessWidget {
   const PlanTile({
     super.key,
     required this.plan,
     required this.onTap,
-    required this.onAction,
+    required this.onMenu,
   });
 
   final PlanModel plan;
   final VoidCallback onTap;
-  final ValueChanged<PlanAction> onAction;
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    final light = Theme.of(context).brightness == Brightness.light;
+    final days = plan.trainingDayCount;
 
-    return Material(
-      color: c.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: _radius,
-        side: light ? BorderSide(color: c.ink, width: 2) : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 4, 14),
-          child: Row(
+    return AppTile(
+      onTap: onTap,
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      plan.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: c.text,
-                        fontWeight: FontWeight.w600,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 14, top: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.tileText(
+                          19,
+                          color: c.ink,
+                          weight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      trainingDaysLabel(plan),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: c.textSecondary,
+                      Text(
+                        days == 0
+                            ? 'No exercises yet'
+                            : '${countLabel(days, 'day')}, '
+                                  '${countLabel(plan.setCount, 'set')}',
+                        style: AppTheme.tileText(14, color: c.textSecondary),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              PopupMenuButton<PlanAction>(
-                tooltip: 'Plan options',
-                icon: Icon(Icons.more_vert_rounded, color: c.textSecondary),
-                color: c.card,
-                onSelected: onAction,
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: PlanAction.setActive,
-                    child: Text('Set as active'),
-                  ),
-                  const PopupMenuItem(
-                    value: PlanAction.rename,
-                    child: Text('Rename'),
-                  ),
-                  const PopupMenuItem(
-                    value: PlanAction.duplicate,
-                    child: Text('Duplicate'),
-                  ),
-                  PopupMenuItem(
-                    value: PlanAction.delete,
-                    child: Text('Delete', style: TextStyle(color: c.redText)),
-                  ),
-                ],
+              // Centred on the name
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: PlanMenuButton(
+                  name: plan.name,
+                  color: c.ink,
+                  onTap: onMenu,
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: WeekStrip(plan: plan),
+          ),
+        ],
       ),
     );
   }

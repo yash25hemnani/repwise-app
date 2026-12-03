@@ -27,31 +27,37 @@ String formatElapsed(Duration d) {
 String countLabel(int n, String one, [String? many]) =>
     '$n ${n == 1 ? one : many ?? '${one}s'}';
 
-// One line for an exercise's sets, e.g. "3 × 10 · 60 kg", "1 × 20:00",
-// or "4 sets · 12/10/8/6" when the sets differ
-String setsSummary(PlanExerciseModel exercise) {
+// An exercise's targets without the set count, e.g. "10 reps, 60 kg",
+// "12, 10, 8 reps, 60 to 70 kg" or "5:00"
+String setsTargets(PlanExerciseModel exercise) {
   final sets = exercise.sets;
   if (sets.isEmpty) return 'No sets yet';
-  final n = sets.length;
+
+  // One value when every set has the same, otherwise each in order
+  String each<T>(Iterable<T?> values, String Function(T) format) {
+    final list = [for (final v in values) v == null ? '-' : format(v)];
+    return list.toSet().length == 1 ? list.first : list.join(', ');
+  }
 
   if (exercise.logType == ExerciseLogType.timed) {
-    final times = {for (final s in sets) s.durationSec};
-    if (times.length == 1) {
-      final t = times.first;
-      return t == null ? countLabel(n, 'set') : '$n × ${formatDuration(t)}';
-    }
-    final each = sets.map(
-      (s) => s.durationSec == null ? '-' : formatDuration(s.durationSec!),
-    );
-    return '${countLabel(n, 'set')} · ${each.join('/')}';
+    final times = sets.map((s) => s.durationSec);
+    if (times.every((t) => t == null)) return 'No target yet';
+    return each(times, formatDuration);
   }
 
-  final shapes = {for (final s in sets) (s.reps, s.weightKg)};
-  if (shapes.length == 1) {
-    final (reps, kg) = shapes.first;
-    final count = reps == null ? countLabel(n, 'set') : '$n × $reps';
-    return kg == null ? count : '$count · ${formatKg(kg)} kg';
-  }
-  final each = sets.map((s) => s.reps?.toString() ?? '-');
-  return '${countLabel(n, 'set')} · ${each.join('/')}';
+  final reps = sets.map((s) => s.reps);
+  final kgs = [
+    for (final s in sets)
+      if (s.weightKg != null) s.weightKg!,
+  ]..sort();
+
+  final parts = [
+    if (reps.any((r) => r != null))
+      '${each(reps, (r) => '$r')} ${reps.every((r) => r == 1) ? 'rep' : 'reps'}',
+    if (kgs.isNotEmpty)
+      kgs.first == kgs.last
+          ? '${formatKg(kgs.first)} kg'
+          : '${formatKg(kgs.first)} to ${formatKg(kgs.last)} kg',
+  ];
+  return parts.isEmpty ? 'No target yet' : parts.join(', ');
 }
