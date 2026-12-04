@@ -24,8 +24,26 @@ String formatElapsed(Duration d) {
   return h == 0 ? '$m min' : '$h h $m min';
 }
 
+// A running clock, e.g. "00:45", "12:05" or "1:02:05"
+String formatClock(Duration d) {
+  final h = d.inHours;
+  final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+  final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+  return h == 0 ? '$m:$s' : '$h:$m:$s';
+}
+
 String countLabel(int n, String one, [String? many]) =>
     '$n ${n == 1 ? one : many ?? '${one}s'}';
+
+// One set's values, e.g. "10 reps, 60 kg", "10 reps" or "5:00". Empty when
+// nothing is filled in
+String formatSet({int? reps, double? weightKg, int? durationSec}) {
+  if (durationSec != null) return formatDuration(durationSec);
+  return [
+    if (reps != null) countLabel(reps, 'rep'),
+    if (weightKg != null) '${formatKg(weightKg)} kg',
+  ].join(', ');
+}
 
 // An exercise's targets without the set count, e.g. "10 reps, 60 kg",
 // "12, 10, 8 reps, 60 to 70 kg" or "5:00"
