@@ -42,6 +42,16 @@ final activePlanIdProvider = Provider<String?>((ref) {
   return ref.watch(userProfileProvider(uid)).value?.activePlanId;
 });
 
+// True once the plans and the profile naming the current one have loaded,
+// so a null activePlanProvider really means there's no plan
+final activePlanLoadedProvider = Provider<bool>((ref) {
+  final uid = ref.watch(currentUidProvider).value;
+  if (uid == null) return false;
+
+  return ref.watch(plansProvider).hasValue &&
+      ref.watch(userProfileProvider(uid)).hasValue;
+});
+
 // Null when there's no active plan, or it was deleted on another device
 final activePlanProvider = Provider<PlanModel?>((ref) {
   final id = ref.watch(activePlanIdProvider);
